@@ -1,4 +1,5 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no"><title>直骰车 · V1.0</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="直骰车经典优化版"><meta name="theme-color" content="#090f1b">
+
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#090f1b;overflow:hidden;display:grid;place-items:center;height:100dvh;color:#fff;font:800 14px system-ui,"PingFang SC",sans-serif}
@@ -2265,6 +2266,7 @@ function releaseStart(auto=false,cancel=false){
  s.quality=perfect?1:auto?.15:s.clock>greenEnd?.34:level*.64
  s.endAngles=s.angle.map(a=>Math.ceil((a+.4)/(PI/2))*PI/2)
  s.atLock=s.angle.slice()
+ diceClack(.9,.9);setTimeout(()=>diceClack(.7,1.05),70)
  play(perfect?640:210,perfect?1390:65,.18,.063);buzz(perfect?22:9)
 }
 function stepStart(){
@@ -2287,7 +2289,13 @@ function stepStart(){
   if(lights===4)buzz(9)
  }
  if(s.phase==='spin'){
-  for(let i=0;i<2;i++)s.angle[i]+=h*(1+s.rev*(26+i*3.6))
+  for(let i=0;i<2;i++){
+   s.angle[i]+=h*(1+s.rev*(26+i*3.6))
+   // Roller dice rattle: one clack per face passing, denser as rev climbs.
+   const faceIdx=floor(s.angle[i]/(PI/2))
+   if(s.faceIdx?.[i]!==undefined&&faceIdx!==s.faceIdx[i])diceClack(.25+.55*s.rev,1+i*.12)
+   ;(s.faceIdx??=[])[i]=faceIdx
+  }
   if(s.clock>=timeout)releaseStart(true)
  }
  if(s.phase==='locked'){
@@ -2913,10 +2921,10 @@ const testing=/(?:^|[?&])demo=666(?:&|$)/.test(globalThis.location?.search||'')
 const plowTest=testing&&/[?&]car=iron(?:&|$)/.test(globalThis.location.search)
 let kartIndex=plowTest?1:0,nextDemo=0,screenId='race',mode=testing?'demo':'solo',course=0,edition=kartIndex,skyChoice='',fresh=false
 let trackIndex=0,now=0,prev=null,left=0,sparks=[],reaction=0,kick=0,caption='',lastBeat=-3,passAt=-9,passCount=0
-let audio,motor,gain,windGain,windFilter,rainGain,mutedUntil=0,motorGear=1,shiftTime=0,lastRam=0,primed=false
+let audio,motor,gain,windGain,windFilter,rainGain,noiseBuf,mutedUntil=0,motorGear=1,shiftTime=0,lastRam=0,primed=false
 function windSound(){
  if(!audio.createBuffer)return
- const hz=audio.sampleRate,buf=audio.createBuffer(1,hz,hz),samples=buf.getChannelData(0)
+ const hz=audio.sampleRate,buf=noiseBuf=audio.createBuffer(1,hz,hz),samples=buf.getChannelData(0)
  let seed=417
  for(let i=0;i<hz;i++){seed=Math.imul(seed,16807)>>>0;samples[i]=seed/2147483648-1}
  const wind=audio.createBufferSource()
@@ -2950,26 +2958,48 @@ function play(freq,end,time,level=.04,type='triangle'){
  a.connect(v);v.connect(audio.destination);a.start(t);a.stop(t+time)
 }
 function buzz(ms){if(!reduceMotion)globalThis.navigator?.vibrate?.(ms)}
+// Dice clack: hard die knocking in the steel tray — a short band-passed noise
+// knock plus a woody/plastic body resonance. u = strength, tone scales pitch
+// (floor thuds lower, wall hits brighter). Kept quiet under the engine.
+let lastClack=-9
+function diceClack(u=.5,tone=1){
+ if(!audio||!sound||paused||!noiseBuf||now-lastClack<.028)return
+ lastClack=now
+ const t=audio.currentTime,level=.012+.05*min(1,u)
+ const src=audio.createBufferSource();src.buffer=noiseBuf
+ src.playbackRate.value=.9+Math.random()*.35
+ const bp=audio.createBiquadFilter();bp.type='bandpass';bp.Q.value=1.1
+ bp.frequency.value=(1700+Math.random()*900)*tone
+ const ng=audio.createGain()
+ ng.gain.setValueAtTime(level,t);ng.gain.exponentialRampToValueAtTime(.0001,t+.045)
+ src.connect(bp);bp.connect(ng);ng.connect(audio.destination)
+ src.start(t,Math.random()*.7);src.stop(t+.06)
+ const body=audio.createOscillator(),bg=audio.createGain()
+ body.type='triangle';body.frequency.setValueAtTime((640+Math.random()*260)*tone,t)
+ body.frequency.exponentialRampToValueAtTime(240*tone,t+.05)
+ bg.gain.setValueAtTime(level*.55,t);bg.gain.exponentialRampToValueAtTime(.0001,t+.055)
+ body.connect(bg);bg.connect(audio.destination);body.start(t);body.stop(t+.06)
+}
 let lastScan=-3
 function scatter(x,y,n){
  if(!reduceMotion&&sparks.length<48)for(let i=0;i<n;i++)sparks.push({x,y,dx:Math.random()*124-62,dy:-Math.random()*156-28,life:.12+Math.random()*.18})
 }
 function impact(type,u,[x,y]){
- if(type==='floor'){if(now>mutedUntil){play(168,67,.052,.04*u);mutedUntil=now+.05};return}
+ if(type==='floor'){diceClack(u*.85,.62);return}
  if(type==='pump'){
   play(138+u*80,36,.23,.1);play(860,147,.085,.042,'sawtooth')
   if(!reduceMotion&&u>.65)globalThis.navigator?.vibrate?.(13)
   reaction=max(reaction,u)
   scatter(68,646,u*8);scatter(292,646,u*8)
   return
- }else if(now>mutedUntil){
-  mutedUntil=now+.04;play(390+u*750,203,.084,.05*u,'square')
- }
+ }else diceClack(u,1.05)
 
  scatter(x,y,u*8)
 }
-function score({index,value,pair,combo}){
+function score({index,value,pair,combo,triple}){
  lastScan=now
+ diceClack(.75,1.25) // die settles into the sensing window: crisp knock
+ if(triple&&value===6){play(660,1320,.32,.05);setTimeout(()=>play(990,1980,.4,.045),90)}
  const saved=field.scan(value,pair),chain=field.reward(combo)
  const reward=pair&&value===6?'双六增压':pair?'对子双喷':value===6?'六点短喷':chain?'连击增压':''
  if(reward){
