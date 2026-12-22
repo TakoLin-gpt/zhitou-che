@@ -76,11 +76,11 @@ article strong{background:linear-gradient(180deg,#fffbe8,#ff9a1f);-webkit-backgr
 article button{clip-path:polygon(2cqw 0,calc(100% - 2cqw) 0,100% 2cqw,100% calc(100% - 2cqw),calc(100% - 2cqw) 100%,2cqw 100%,0 calc(100% - 2cqw),0 2cqw);background:linear-gradient(180deg,#33496e,#22334f);box-shadow:inset 0 .5cqw #ffffff2e,inset 0 -.7cqw #0a0f20,inset 0 0 0 .36cqw #5e748e;font-weight:900;letter-spacing:.4cqw}
 #resume{background:linear-gradient(180deg,#ffd34c,#ff9a1f)}
 #special{color:#0b1121;background:linear-gradient(180deg,#bffbff,#38c8e8);font-weight:1000}
-#guideBtn{position:absolute;top:2.5cqw;right:2.5cqw;z-index:6;width:11cqw;height:11cqw;display:grid;place-items:center;background:linear-gradient(180deg,#2b3d5c,#1a2740);box-shadow:inset 0 .5cqw #ffffff2e,inset 0 -.7cqw #0a0f20,inset 0 0 0 .36cqw #5e748e;clip-path:polygon(1.6cqw 0,calc(100% - 1.6cqw) 0,100% 1.6cqw,100% calc(100% - 1.6cqw),calc(100% - 1.6cqw) 100%,1.6cqw 100%,0 calc(100% - 1.6cqw),0 1.6cqw)}
+#guideBtn{position:absolute;top:2.5cqw;right:15cqw;z-index:6;width:11cqw;height:11cqw;display:grid;place-items:center;background:linear-gradient(180deg,#2b3d5c,#1a2740);box-shadow:inset 0 .5cqw #ffffff2e,inset 0 -.7cqw #0a0f20,inset 0 0 0 .36cqw #5e748e;clip-path:polygon(1.6cqw 0,calc(100% - 1.6cqw) 0,100% 1.6cqw,100% calc(100% - 1.6cqw),calc(100% - 1.6cqw) 100%,1.6cqw 100%,0 calc(100% - 1.6cqw),0 1.6cqw)}
 #guideBtn svg{width:5.5cqw;height:5.5cqw;fill:#fff3d3}
 #guide{position:absolute;inset:0;z-index:8;background:#090b18c9;display:grid;place-items:center}
 #guide article{width:88%;max-height:92%;overflow:auto;text-align:left;padding:5cqw}
-#guide h2{margin:0 0 3cqw;font-size:8cqw;color:#ffce46;text-shadow:.5cqw .5cqw #0a0f20;letter-spacing:.5cqw}
+#guide h2{margin:0 0 3cqw;font:1000 8cqw system-ui,'PingFang SC',sans-serif;font-style:normal;color:#ffce46;text-shadow:.45cqw .45cqw #0a0f20,.9cqw .9cqw #7a3c12;letter-spacing:.5cqw}
 #guide h3{margin:4cqw 0 1.5cqw;font-size:4.6cqw;color:#7ee6ff;border-left:1.2cqw solid #ffc02c;padding-left:2cqw}
 #guide p,#guide li{font-size:3.8cqw;line-height:1.65;color:#f6f3e0}
 #guide ul{margin:0;padding-left:5cqw}
@@ -101,7 +101,7 @@ article button{clip-path:polygon(2cqw 0,calc(100% - 2cqw) 0,100% 2cqw,100% calc(
 <h3>三骰判定</h3><ul><li>三骰自动滚动，骰面 <b>65%</b> 进入感应区即计点</li><li>六点：短喷</li><li>亮条未灭时凑成对子：双喷</li><li>双六：增压三秒</li><li>四点以上或对子续连，五连增压八秒</li></ul>
 <h3>全息骰与大招</h3><ul><li>三同开启 <b>4 秒</b>全息骰</li><li>6 点亮 <b>1.05 秒</b>，三个 6 同亮开启 <b>6 秒</b>大招</li><li>累计 <b>6 / 14 / 20</b> 点升级，能量回收时释放专属装备</li></ul>
 <h3>你的车辆</h3><p id="guideKit"></p>
-<button id="guideClose">继续</button></article></div>
+<button id="guideClose">继续</button><button id="guideRestart" hidden>重新发车</button><button id="guideExit" hidden>返回首页</button></article></div>
 <div id="nav" aria-label="首页"></div><div id="shutter" aria-hidden="true"></div><input type="file" id="importFile" hidden accept=".json,application/json"></main><script>
 // Unit cubes. World Z points up. Rotation matrices are stored as three column vectors.
 const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k],sub=(a,b)=>add(a,mul(b,-1)),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>Math.sqrt(dot(a,a)),unit=a=>mul(a,1/(norm(a)||1)),mix=(a,b,t)=>add(mul(a,1-t),mul(b,t))
@@ -3158,7 +3158,12 @@ function hud(){
  rect(0,470,360,4,black);rect(0,470,round(360*limit(1-(field.gateAt(field.lapOf(h))-h.s)/field.lapLength,0,1)),3,amber)
 }
 function openGuide(){
- $('guideKit').textContent=kits[kartIndex].name+' · '+kits[kartIndex].part+'，'+kits[kartIndex].trait+'。'
+ const kit=kits[screenId==='race'?kartIndex:selected%3]
+ $('guideKit').textContent=kit.name+' · '+kit.part+'，'+kit.trait+'。'
+ const inRace=screenId==='race'&&!ended
+ $('guideRestart').hidden=!inRace
+ $('guideExit').hidden=!inRace
+ $('guideExit').textContent=mode==='lab'?'返回试车场':'返回首页'
  $('guide').hidden=false
 }
 function closeGuide(){
@@ -3167,6 +3172,8 @@ function closeGuide(){
 }
 $('guideBtn').onclick=()=>{unlock();openGuide()}
 $('guideClose').onclick=closeGuide
+$('guideRestart').onclick=()=>{$('guide').hidden=true;grid();unlock()}
+$('guideExit').onclick=()=>{$('guide').hidden=true;$('exitRace').onclick()}
 function overlay(){
  if(!ended){openGuide();return}
  $('overlay').hidden=false
@@ -3444,8 +3451,8 @@ nav.onpointerup=e=>{
 nav.onpointercancel=()=>{gesture=null;scrollV=velocity=0}
 nav.onwheel=e=>{e.preventDefault();scrollV=0;rollTo(scrollY0+e.deltaY*.65)}
 globalThis.addEventListener?.('keydown',e=>{
- if(screenId==='race'){if(e.key==='Escape'&&!paused&&!ended)suspend();return}
- if(e.key==='Escape')transition(()=>showPage(screenId==='detail'?'garage':'home'))
+ if(screenId==='race'){if(e.key==='Escape'&&!paused&&!ended)suspend();else if(e.key==='Escape'&&paused)closeGuide();return}
+ if(e.key==='Escape'){$('guide').hidden?openGuide():closeGuide();return}
  if(screenId==='detail'&&e.key.startsWith('Arrow'))angleShow+=(e.key==='ArrowLeft'?-.3:e.key==='ArrowRight'?.3:0)
  if(e.key==='Enter'&&screenId==='home'){e.preventDefault();transition(quickRace)}
 })
@@ -3678,7 +3685,7 @@ function pageTop(label,note){
  for(let i=-720;i<360;i+=30)seg(i,720,i+720,0,'#172137')
  btn(15,17,58,34,'返回',()=>transition(()=>showPage(screenId==='detail'?'garage':'home')))
  titleAt(label,86,35,24,'#ffffff','#ffc635','left')
- captionAt(note,342,35,13,goldUI,'right')
+ captionAt(note,258,35,13,goldUI,'right')
  for(let i=0;i<21;i++)rect(16+i*16,64,9,4,i%2?'#ffbf2c':'#232e47')
 }
 function listArea(y,maxY){
