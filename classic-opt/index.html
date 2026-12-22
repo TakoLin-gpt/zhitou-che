@@ -1684,7 +1684,7 @@ const coast=(()=>{
   const out=new Uint32Array(src.length)
   for(let i=0;i<src.length;i++){
    const v=src[i],r=v&255,g=(v>>8)&255,b=(v>>16)&255
-   out[i]=(0xff000000|(min(255,54+b*.60)<<16)|(min(255,34+g*.55)<<8)|min(255,26+r*.52))>>>0
+   out[i]=(0xff000000|(min(255,34+b*.44)<<16)|(min(255,20+g*.40)<<8)|min(255,14+r*.38))>>>0
   }
   nightCache.set(src,out);return out
  }
@@ -1757,7 +1757,7 @@ const coast=(()=>{
  const viewState={zoom:1,lag:0,pace:0}
  function draw(field,z,marker=true){
   const {hero,track,mirror,elapsed:t,gate,lapLength}=field
-  const remainder=field.remainder,{sand,half:edge,center}=track,tex=sand?dunes.tex:texture
+  const remainder=field.remainder,{sand,half:edge,center}=track,baseTex=sand?dunes.tex:texture,tex=field.world.night?nightTex(baseTex):baseTex
   let fire=hero.punch>0||hero.burst>0||hero.reserveTime>0||hero.surge>0||hero.hot>0||hero.strip>0,distance=hero.s+hero.v*2*remainder
   if(last!==field){camera=hero.l-center;anchor=282;last=field;time=t;response=lag=lens=shot=0;filtered=hero.v;seen=-1}
   let dt=t-time;time=t
