@@ -61,6 +61,20 @@ main{width:100vw}
  box-shadow:0 -3px 0 #0c1120,0 6px 14px #0009}
 #shutter.closing{transform:translateY(0);transition:transform .23s cubic-bezier(.55,0,.85,.36);pointer-events:auto}
 #shutter.opening{transform:translateY(-103%);transition:transform .23s cubic-bezier(.16,.84,.3,1);pointer-events:auto}
+
+/* Industrial game UI: cut-corner steel plates, rivets, LED edges. */
+header button,#lap,#car{clip-path:polygon(1.6cqw 0,calc(100% - 1.6cqw) 0,100% 1.6cqw,100% calc(100% - 1.6cqw),calc(100% - 1.6cqw) 100%,1.6cqw 100%,0 calc(100% - 1.6cqw),0 1.6cqw);border-radius:0;background:linear-gradient(180deg,#2b3d5c,#1a2740);box-shadow:inset 0 .5cqw #ffffff2e,inset 0 -.7cqw #0a0f20,inset 0 0 0 .36cqw #5e748e}
+header button:active{transform:translateY(.5cqw);box-shadow:inset 0 .5cqw #0006,inset 0 0 0 .36cqw #ffcb43}
+#brand{background:linear-gradient(180deg,#fffbe8,#ffc635);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(.5cqw .5cqw #101327)}
+.swap{display:inline-flex;flex-direction:column;gap:.7cqw;margin-left:.6cqw}
+.swap i{display:block;width:3.4cqw;height:1.5cqw;background:#ffcb43;clip-path:polygon(0 0,62% 0,62% -40%,100% 50%,62% 140%,62% 100%,0 100%)}
+.swap i:last-child{transform:scaleX(-1);background:#7ee6ff}
+#hint{text-shadow:.4cqw .4cqw #101329,-.3cqw 0 #101329,.3cqw 0 #101329,0 -.3cqw #101329}
+#overlay article{clip-path:polygon(3cqw 0,calc(100% - 3cqw) 0,100% 3cqw,100% calc(100% - 3cqw),calc(100% - 3cqw) 100%,3cqw 100%,0 calc(100% - 3cqw),0 3cqw);background:linear-gradient(180deg,#22334f,#141f33);border:0;box-shadow:inset 0 0 0 .5cqw #5e748e,inset 0 1.2cqw #ffc02c,0 1.6cqw 0 #080c18}
+article strong{background:linear-gradient(180deg,#fffbe8,#ff9a1f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(.4cqw .4cqw #0a0f20);transform:skewX(-6deg)}
+article button{clip-path:polygon(2cqw 0,calc(100% - 2cqw) 0,100% 2cqw,100% calc(100% - 2cqw),calc(100% - 2cqw) 100%,2cqw 100%,0 calc(100% - 2cqw),0 2cqw);background:linear-gradient(180deg,#33496e,#22334f);box-shadow:inset 0 .5cqw #ffffff2e,inset 0 -.7cqw #0a0f20,inset 0 0 0 .36cqw #5e748e;font-weight:900;letter-spacing:.4cqw}
+#resume{background:linear-gradient(180deg,#ffd34c,#ff9a1f)}
+#special{color:#0b1121;background:linear-gradient(180deg,#bffbff,#38c8e8);font-weight:1000}
 </style>
 <main><canvas id="board" width="360" height="720" aria-label="卡丁车赛道与机械骰仓"></canvas>
 <section id="raceUI" hidden><header><div id="brand"><i></i>直骰车</div><button id="car" hidden aria-label="切换卡丁车"></button><button id="map"></button><div id="lap">圈 <b id="num">1/3</b></div>
@@ -2975,7 +2989,7 @@ function kitSound(event,m){
 function setKart(){
  if(testing&&mode==="demo")edition=kartIndex
  const car=$('car')
- car.innerHTML=kits[kartIndex].name+' <span>⇄</span>'
+ car.innerHTML=kits[kartIndex].name+' <span class="swap"><i></i><i></i></span>'
  car.style['--paint']=['#ff5036','#32daee','#ffca38'][kartIndex]
  for(let c of field.cars)c.bodyId=c.id===0?edition:c.id===edition?0:c.id
  for(let c of field.cars)if(c.id&&c.mod)c.mod.kit=c.bodyId%3
@@ -3001,7 +3015,7 @@ function grid(){
  resetStart();lastScan=-3;finger=null;held.clear();tray.className=''
  field.hero.look=2.28
  nextDemo=plowTest?1.59:2.85;motorGear=1;shiftTime=lastRam=0;primed=false;setKart()
- $('overlay').hidden=true;$('map').innerHTML=label+' <span>⇄</span>'
+ $('overlay').hidden=true;$('map').innerHTML=label+' <span class="swap"><i></i><i></i></span>'
  $('map').disabled=mode!=='demo';$('restart').hidden=false;$('tray').ariaLabel='向下拉动起跑杆，指针进入绿区松手'
 }
 function go(strength=1.63,double=false){
@@ -3052,7 +3066,7 @@ function hud(){
  $('panel').hidden=s.phase==='race'||(s.phase==='open'&&s.openTime>=coverOpen)
  if(mode==='lab'){
   $('num').textContent='∞'
-  $('special').textContent=m.phase==='off'?'666':'●'
+  $('special').textContent=m.phase==='off'?'666':'大招'
   $('special').disabled=m.phase!=='off'
   if(m.phase==='off'){title=zonesLab[course];sub='按住加速 · 点右上 666'}
  }
@@ -3351,16 +3365,47 @@ globalThis.addEventListener?.('keydown',e=>{
 })
 function captionAt(str,x,y,size=15,c='#fff5dc',align='center',weight=800){
  g.font=weight+' '+size+'px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif'
- g.textAlign=align;g.textBaseline='middle';g.fillStyle=c;g.fillText(str,round(x),round(y))
+ g.textAlign=align;g.textBaseline='middle'
+ g.fillStyle='rgba(5,8,18,.55)';g.fillText(str,round(x),round(y)+1)
+ g.fillStyle=c;g.fillText(str,round(x),round(y))
+}
+// Game title lettering: skewed, gradient fill, dark outline, hard drop shadow.
+function titleAt(str,x,y,size=20,c1='#fff6d8',c2='#ffb128',align='center'){
+ g.save();g.translate(round(x),round(y));g.transform(1,0,-.14,1,0,0)
+ g.font='italic 900 '+size+'px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif'
+ g.textAlign=align;g.textBaseline='middle';g.lineJoin='round'
+ g.fillStyle='#0a0f20';g.fillText(str,2,3)
+ g.strokeStyle='#131a2e';g.lineWidth=max(3,size/5);g.strokeText(str,0,0)
+ const grad=g.createLinearGradient(0,-size/2,0,size/2)
+ grad.addColorStop(0,c1);grad.addColorStop(1,c2)
+ g.fillStyle=grad;g.fillText(str,0,0)
+ g.restore()
 }
 const goldUI='#ffcb43',skyUI='#7ee6ff',dimUI='#acbcd3',inkUI='#0b1121'
+// Cut-corner steel plate: dark base, edge light, top highlight, corner rivets.
 function pad(x,y,w,h,c='#263751',edge='#586884'){
- bevel(x-2,y-2,w+4,h+7,6,inkUI);bevel(x,y,w,h+2,5,edge);bevel(x,y+2,w,h-2,5,c)
+ bevel(x-2,y-1,w+4,h+6,7,'#070b18')
+ bevel(x,y,w,h+2,6,edge)
+ bevel(x+1,y+2,w-2,h-2,5,c)
+ rect(x+7,y+3,w-14,2,'rgba(255,255,255,.16)')
+ if(w>52&&h>34)for(const [rx,ry] of [[x+8,y+8],[x+w-8,y+8],[x+8,y+h-6],[x+w-8,y+h-6]])screw(rx,ry)
 }
 function btn(x,y,w,h,text,action,on=false){
  pad(x,y,w,h,on?goldUI:'#263852',on?'#ffed99':'#5e748e')
- if(on)rect(x+6,y+h-3,w-12,3,'#e58a25')
- captionAt(text,x+w/2,y+h/2+1,16,on?inkUI:'#f9f4df');bind(x,y,w,h,action,text)
+ if(on){rect(x+6,y+h-3,w-12,3,'#e58a25');for(let i=0;i<w/16;i++)rect(x+8+i*16,y+4,8,3,'rgba(11,17,33,.35)')}
+ else rect(x+6,y+h-3,w-12,2,'rgba(126,230,255,.35)')
+ titleAt(text,x+w/2,y+h/2+1,min(19,h*.42),on?'#fffbe8':'#ffffff',on?'#e58a25':'#9fc6e8')
+ bind(x,y,w,h,action,text)
+}
+// Big pixel chevron in a steel button, sized to the button.
+function arrowBtn(x,y,w,h,dir,action,label){
+ pad(x,y,w,h,'#2b3d5c','#6d84a5')
+ const cx=x+w/2,cy=y+h/2,s=min(w,h)*.30
+ for(let k=0;k<2;k++){
+  const ox=dir*(k*9-4)
+  shape([[cx+dir*s+ox,cy],[cx-dir*s*.55+ox,cy-s],[cx-dir*s*.55+ox,cy-s*.38],[cx+dir*s*.18+ox,cy],[cx-dir*s*.55+ox,cy+s*.38],[cx-dir*s*.55+ox,cy+s]],k?'#7ee6ff':'#ffcb43')
+ }
+ bind(x,y,w,h,action,label)
 }
 function carPic(id,x,y,k,theta,level=0,locked=false,arm=0,bump=0,shadow=true){
  const a=motorPool.sprite(id,theta%(2*PI),0,0,0,0,level,level>0,arm,bump)
@@ -3528,14 +3573,14 @@ function homeUI(t,dt){
  pad(26,440,308,74,goldUI,'#fff6af')
  rect(30,510,300,5,'#e97b21')
  for(let i=0;i<6;i++)for(let j=0;j<3;j++)if((i+j)%2)rect(38+j*8,454+i*8,8,8,'#c98725')
- captionAt('开始比赛',177,478,30,inkUI,'center',900)
+ titleAt('开始比赛',172,478,32,'#fffbe8','#e58a25')
  for(let j=0;j<2;j++){seg(277+j*13,463,290+j*13,476,inkUI,5);seg(290+j*13,476,277+j*13,489,inkUI,5)}
  bind(22,430,316,93,()=>transition(quickRace),'开始比赛')
  for(let j=0;j<3;j++){
   const x=26+j*106,title=['收藏车库','试车场','战绩册'][j]
   pad(x,538,96,110,'#24334c','#586887')
   rect(x+27,539,42,3,[ '#fc7953',skyUI,goldUI][j]);icon(j,x+48,579)
-  captionAt(title,x+48,624,16)
+  titleAt(title,x+48,624,17,'#ffffff','#9fc6e8')
   bind(x,534,96,119,()=>transition(()=>{garageY=0;showPage(['garage','lab','records'][j])}),title)
  }
  captionAt(volatileSave?'临时存档 · 可在战绩册导出':'直骰车    /    V1.0',180,686,12,dimUI)
@@ -3545,9 +3590,9 @@ function pageTop(label,note){
  rect(0,0,360,720,'#111a2c')
  for(let i=-720;i<360;i+=30)seg(i,720,i+720,0,'#172137')
  btn(15,17,58,34,'返回',()=>transition(()=>showPage(screenId==='detail'?'garage':'home')))
- captionAt(label,88,35,22,'#ffffed','left',900)
+ titleAt(label,86,35,24,'#ffffff','#ffc635','left')
  captionAt(note,342,35,13,goldUI,'right')
- rect(16,66,328,2,'#415470')
+ for(let i=0;i<21;i++)rect(16+i*16,64,9,4,i%2?'#ffbf2c':'#232e47')
 }
 function listArea(y,maxY){
  scrollMax=max(0,maxY)
@@ -3570,7 +3615,7 @@ function garageUI(){
   captionAt('0'+(i+1),x+15,y+18,12,own?paints[i]:dimUI,'left')
   captionAt(own?'已收藏':'未收藏',x+143,y+18,12,own?skyUI:dimUI,'right')
   carPic(i,x+78,y+87,1.55,2.32,0,!own)
-  captionAt(nm,x+79,y+148,17,own?'#fff3cb':dimUI)
+  titleAt(nm,x+79,y+148,18,own?'#ffffff':'#c7d4e8',own?paints[i]:'#5e748e')
   const top=max(115,y)
   bind(x,top,157,min(y+172,700)-top,()=>{if(!own)return notifyHub('正式比赛驾驶「'+nm+'」完赛即可收藏');transition(()=>{selected=i;showPage('detail')})},nm)
  })
@@ -3603,7 +3648,8 @@ function detailUI(t){
   ellipse(180+dx,260+dy,17-6*jump,6-2*jump,'rgba(4,6,16,'+(.55-.3*jump)+')')
  }
  carPic(selected,180,260,2.42,angleShow,round(7*form),false,arm,jump,false)
- captionAt('‹    左右拖动旋转    ›',180,353,13,dimUI)
+ captionAt('左右拖动旋转',180,353,13,dimUI)
+ for(const d of [-1,1])shape([[180+d*72,353],[180+d*60,345],[180+d*60,361]],goldUI)
  pad(15,379,330,191,'#1e2c44','#3e5470')
  radar(k)
  captionAt('666  /  '+kit.part,193,409,15,skyUI,'left')
@@ -3616,20 +3662,20 @@ function detailUI(t){
 }
 function labUI(){
  pageTop('试车场','不限时 · 不计战绩')
- captionAt(names[selected]+'   /   '+kits[selected%3].part,180,95,17,paints[selected])
+ titleAt(names[selected]+'  /  '+kits[selected%3].part,180,95,19,'#ffffff',paints[selected])
  carPic(selected,180,183,2.05,2.22)
- for(const d of [-1,1])btn(d<0?16:298,151,46,56,d<0?'‹':'›',()=>{
+ for(const d of [-1,1])arrowBtn(d<0?12:296,146,52,68,d,()=>{
   const list=book.owned.slice();if(!list.includes(1))list.push(1)
   selected=list[(list.indexOf(selected)+list.length+d)%list.length];if(course===3&&selected%3!==1)course=selected%3===2?2:0
- },false)
+ },d<0?'上一辆':'下一辆')
  captionAt(book.owned.includes(selected)?'左右切换已收藏车辆':'铁甲体验车 · 正式完赛后入库',180,269,13,dimUI)
  for(let i=0;i<4;i++){
   const y=300+i*74
   pad(16,y,328,62,course===i?'#234255':'#203049',course===i?skyUI:'#3e506b')
-  captionAt('0'+(i+1),43,y+32,17,course===i?goldUI:dimUI)
-  captionAt(zonesLab[i],72,y+20,16,'#fff6d8','left')
+  titleAt('0'+(i+1),43,y+32,20,course===i?'#fff3b0':'#c7d4e8',course===i?'#ff9a1f':'#5e748e')
+  titleAt(zonesLab[i],72,y+20,17,'#ffffff',course===i?'#ffd34c':'#a9bfd2','left')
   captionAt(labInfo[i],72,y+44,12,dimUI,'left')
-  if(course===i)captionAt('◀',320,y+29,14,skyUI)
+  if(course===i){pad(296,y+13,36,36,'#173a4d',skyUI);shape([[322,y+20],[322,y+42],[304,y+31]],skyUI);rect(300,y+16,4,4,'#bffbff')}
   bind(16,y,328,65,()=>{course=i;if(i===3&&selected%3!==1)selected=1},zonesLab[i])
  }
  btn(16,619,328,63,'开始试车',()=>transition(practiceStart),true)
@@ -3640,7 +3686,7 @@ function recordUI(){
  const stats=[['冠军',book.wins],['最快圈',clockText(book.best)],['累计超车',book.passes],['铲飞',book.hits],['最高连击','×'+book.chain],['常用车',book.plays?fav:'—']]
  stats.forEach(([k,v],i)=>{
   const x=16+i%3*112,y=86+floor(i/3)*87
-  pad(x,y,103,74);captionAt(k,x+51,y+19,12,dimUI);captionAt(v,x+51,y+49,20,i===0?goldUI:'#fff6de')
+  pad(x,y,103,74);captionAt(k,x+51,y+19,12,dimUI);titleAt(String(v),x+51,y+49,21,'#ffffff',i===0?'#ff9a1f':'#9fc6e8')
  })
  btn(16,268,159,42,'导出存档',exportGame)
  btn(185,268,159,42,'导入存档',()=>$('importFile').click())
@@ -3654,7 +3700,7 @@ function recordUI(){
  book.history.forEach((r,i)=>{
   const y=372+68*i-round(scrollY0)
   if(y<305||y>700)return
-  pad(16,y,328,57);captionAt('#'+r.rank,44,y+29,21,r.rank===1?goldUI:dimUI)
+  pad(16,y,328,57);titleAt('#'+r.rank,44,y+29,22,'#ffffff',r.rank===1?'#ff9a1f':'#5e748e')
   captionAt(names[r.id],78,y+17,15,paints[r.id],'left')
   captionAt(r.track,78,y+40,12,dimUI,'left')
   captionAt(clockText(r.time),328,y+28,18,'#fff5dc','right')
