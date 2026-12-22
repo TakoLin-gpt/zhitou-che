@@ -1285,17 +1285,17 @@ function lightning(w,t){
  // a distant sky-glow, never a hard white strobe.
  if(!(w.wet&&w.night)){flashLevel=0;return 0}
  flashClock+=max(0,min(.1,t-flashPrev));flashPrev=t
- if(flashClock>=flashNext){flashStart=flashClock;flashDouble=Math.random()<.3;flashNext=flashClock+7+Math.random()*11}
+ if(flashClock>=flashNext){flashStart=flashClock;flashDouble=Math.random()<.3;flashNext=flashClock+12+Math.random()*12}
  const u=flashClock-flashStart
- const pulse=(at,peak)=>{const v=u-at;return v<0?0:peak*(v<.22?v/.22:Math.exp(-(v-.22)*3.2))}
- flashLevel=reduceMotion?0:min(.55,pulse(0,.5)+(flashDouble?pulse(.55,.3):0))
+ const pulse=(at,peak)=>{const v=u-at;return v<0?0:peak*(v<.2?v/.2:Math.exp(-(v-.2)*2.1))}
+ flashLevel=reduceMotion?0:min(.28,pulse(0,.26)+(flashDouble?pulse(.6,.13):0))
  return flashLevel
 }
 function climate(field,batch){
  const w=field.world,t=field.elapsed
  if(w.rule==='夕照')rect(0,0,360,474,'#fc653322')
  const flash=lightning(w,t)
- if(flash>.01)rect(0,0,360,474,'rgba(176,205,255,'+(flash*.34)+')')
+ if(flash>.01)rect(0,0,360,474,'rgba(186,214,255,'+(flash*.5)+')')
  if(w.wet){
   if(!w.night)rect(0,0,360,474,'#37446738')
   if(reduceMotion)return
@@ -1338,7 +1338,7 @@ function climate(field,batch){
   // Rain streaks, two depths, slanted, across the whole view.
   for(let layer=0;layer<2;layer++){
    const n=floor((layer?64:90)*rain),speed=layer?620:430,len=layer?13:8
-   const alpha=layer?.34:.18,slant=layer?4:2.5
+   const alpha=(layer?.34:.18)+flash*1.1,slant=layer?4:2.5
    for(let i=0;i<n;i++){
     const y=((i*139.7+i*i*5.17+t*(speed+(i%5)*37))%500)-14
     const x=((i*61.3+i*i*13.51+t*(speed*.16))%396)-18
@@ -1799,6 +1799,7 @@ const coast=(()=>{
    }
   }
   roadItems(field,distance,X,Y,cx)
+  lightning(field.world,t)
   // Tyre scuffs stay in road space, with a widening, fading puff at the contact patch.
   const batch=[]
   for(let c of field.cars){
@@ -1838,7 +1839,7 @@ const coast=(()=>{
   for(let {x,y,c,angle} of batch){
    if(y>H+50)continue
    g.save();g.translate(x+c.z*.31,y+c.z*.16);g.rotate(angle)
-   g.globalAlpha=max(.31,1-c.z*.009)
+   g.globalAlpha=max(.31,1-c.z*.009)*(1-flashLevel*1.5)
    bevel(-19,-18,45,47,8,'#170f2660')
    bevel(-22,-18,44,44,7,'#140f2190');g.restore()
   }
@@ -1903,11 +1904,17 @@ const coast=(()=>{
     g.drawImage(a.surface,x-a.origin,y-a.origin)
     g.globalAlpha=1
    }
-   if(flashLevel>.02){
-    // Lightning rakes across the bodywork, not just the map.
-    g.globalAlpha=.5*flashLevel
-    g.drawImage(a.surface,x-a.origin,y-a.origin-1)
-    g.globalAlpha=.35*flashLevel
+   if(flashLevel>.01){
+    // Same envelope as the map: body brightens, cold rim light on top edge.
+    if(!a.flashTint){
+     a.flashTint=canvas(a.surface.width,a.surface.height)
+     const q=a.flashTint.getContext('2d')
+     q.drawImage(a.surface,0,0);q.globalCompositeOperation='source-atop'
+     q.fillStyle='#d6e9ff';q.fillRect(0,0,a.surface.width,a.surface.height)
+    }
+    g.globalAlpha=min(.85,flashLevel*2.6)
+    g.drawImage(a.flashTint,x-a.origin,y-a.origin-2)
+    g.globalAlpha=min(.6,flashLevel*1.8)
     g.globalCompositeOperation='lighter'
     g.drawImage(a.surface,x-a.origin,y-a.origin)
     g.globalCompositeOperation='source-over';g.globalAlpha=1
