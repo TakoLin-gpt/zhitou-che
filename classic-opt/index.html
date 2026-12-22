@@ -1279,16 +1279,16 @@ function roadItems(field,distance,X,Y,cx){
 }
 // Weather (classic-opt): rare, soft lightning that lights cars too; two-layer
 // slanted rain, ground splashes/ripples, wet sheen, rain hitting car bodies.
-let flashLevel=0,flashNext=6+Math.random()*8,flashStart=-9,flashDouble=false,flashClock=0,flashPrev=0
+let flashLevel=0,flashNext=4+Math.random()*4,flashStart=-9,flashDouble=false,flashClock=0,flashPrev=0
 function lightning(w,t){
  // Only storm maps flash. Long irregular gaps, smooth envelope, low peak:
  // a distant sky-glow, never a hard white strobe.
  if(!(w.wet&&w.night)){flashLevel=0;return 0}
  flashClock+=max(0,min(.1,t-flashPrev));flashPrev=t
- if(flashClock>=flashNext){flashStart=flashClock;flashDouble=Math.random()<.3;flashNext=flashClock+12+Math.random()*12}
+ if(flashClock>=flashNext){flashStart=flashClock;flashDouble=Math.random()<.3;flashNext=flashClock+8+Math.random()*7}
  const u=flashClock-flashStart
- const pulse=(at,peak)=>{const v=u-at;return v<0?0:peak*(v<.5?v/.5:Math.exp(-(v-.5)*1.4))}
- flashLevel=reduceMotion?0:min(.15,pulse(0,.14)+(flashDouble?pulse(.9,.07):0))
+ const pulse=(at,peak)=>{const v=u-at;return v<0?0:peak*(v<.4?v/.4:Math.exp(-(v-.4)*1.5))}
+ flashLevel=reduceMotion?0:min(.19,pulse(0,.18)+(flashDouble?pulse(.9,.09):0))
  return flashLevel
 }
 function climate(field,batch){
@@ -1337,8 +1337,8 @@ function climate(field,batch){
   }
   // Rain streaks, two depths, slanted, across the whole view.
   for(let layer=0;layer<2;layer++){
-   const n=floor((layer?64:90)*rain),speed=layer?620:430,len=layer?13:8
-   const alpha=(layer?.34:.18)+flash*1.1,slant=layer?4:2.5
+   const n=floor((layer?95:130)*rain),speed=layer?620:430,len=layer?16:10
+   const alpha=(layer?.5:.3)+flash*1.2,slant=layer?4:2.5
    for(let i=0;i<n;i++){
     const y=((i*139.7+i*i*5.17+t*(speed+(i%5)*37))%500)-14
     const x=((i*61.3+i*i*13.51+t*(speed*.16))%396)-18
