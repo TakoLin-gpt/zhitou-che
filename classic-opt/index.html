@@ -1568,7 +1568,7 @@ const headlights=(()=>{
    q.putImageData(image,0,0);g.globalCompositeOperation=mode;g.drawImage(screen,0,0,360,474)
   }
   g.save();g.imageSmoothingEnabled=true
-  paint(ambient,'source-over');paint(warm,'lighter')
+  paint(warm,'lighter') // no night veil: ground uses baked night palette
   g.restore()
   if(wet){
    const base=floor(field.hero.s/2)
@@ -1675,6 +1675,19 @@ const coast=(()=>{
   }
  }
  strip()
+ // Night palette: baked remap of the ground texels to blue-grey with lifted
+ // shadows, drawn opaque via putImageData. Same RGB on every platform —
+ // no multiply/alpha veil for iOS and desktop to composite differently.
+ const nightCache=new WeakMap()
+ function nightTex(src){
+  if(nightCache.has(src))return nightCache.get(src)
+  const out=new Uint32Array(src.length)
+  for(let i=0;i<src.length;i++){
+   const v=src[i],r=v&255,g=(v>>8)&255,b=(v>>16)&255
+   out[i]=(0xff000000|(min(255,72+b*.72)<<16)|(min(255,48+g*.66)<<8)|min(255,38+r*.62))>>>0
+  }
+  nightCache.set(src,out);return out
+ }
  const canvas=(w,h)=>{let c=document.createElement('canvas');c.width=w;c.height=h;return c}
  const dunes=badlands(canvas,TW,TH,rgb)
  const layer=canvas(W,H),ctx=layer.getContext('2d'),pixels=ctx.createImageData(W,H),raster=new Uint32Array(pixels.data.buffer)
@@ -1974,7 +1987,7 @@ const coast=(()=>{
    let length=5+(i%5)*3+speed*speed*18+response*34
    rect(x,y,(i%6===0?2:1),length,field.world.night?'#a6ceff12':'#fffbd545')
   }
-  g.drawImage(vignette,0,0)
+  g.save();if(field.world.night)g.globalAlpha=.5;g.drawImage(vignette,0,0);g.restore()
  }
  return {draw,socket,viewState}
 })()
