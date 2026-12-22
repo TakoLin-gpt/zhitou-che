@@ -1,13 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no"><title>直骰车 · V1.0</title>
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0b1121">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="直骰车">
-<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no"><title>直骰车 · V1.0</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="直骰车经典版"><meta name="theme-color" content="#090f1b">
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#090f1b;overflow:hidden;display:grid;place-items:center;height:100dvh;color:#fff;font:800 14px system-ui,"PingFang SC",sans-serif}
@@ -57,7 +48,8 @@ article button{width:100%;margin-top:2cqw;padding:3cqw;border-radius:1.4cqw;back
 #hint{max-width:53cqw}#hint small{font-size:3.05cqw}
 article{max-height:184cqw;overflow:auto;touch-action:pan-y}article *{touch-action:pan-y}
 #summary{font-size:3.48cqw;line-height:1.55}article button{margin-top:1.4cqw;padding:2.4cqw}
-body{height:100vh;height:100dvh}main{width:min(100vw,50vh);width:min(100vw,50dvh)}
+body{height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{width:min(100vw,50vh);width:min(calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right)),calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom))/2))}
 /* Industrial roller shutter between screens: slats, side rails, hazard edge.
    Down 0.23s, swap screens behind it, up 0.23s — under half a second total. */
 #shutter{position:absolute;inset:0;z-index:9;transform:translateY(-103%);pointer-events:none;
@@ -3628,4 +3620,4 @@ grid()
 if(testing)enterGrid()
 else showPage('home')
 requestAnimationFrame(render)
-</script><script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></html>
+</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script></html>
