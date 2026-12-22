@@ -76,6 +76,15 @@ article strong{background:linear-gradient(180deg,#fffbe8,#ff9a1f);-webkit-backgr
 article button{clip-path:polygon(2cqw 0,calc(100% - 2cqw) 0,100% 2cqw,100% calc(100% - 2cqw),calc(100% - 2cqw) 100%,2cqw 100%,0 calc(100% - 2cqw),0 2cqw);background:linear-gradient(180deg,#33496e,#22334f);box-shadow:inset 0 .5cqw #ffffff2e,inset 0 -.7cqw #0a0f20,inset 0 0 0 .36cqw #5e748e;font-weight:900;letter-spacing:.4cqw}
 #resume{background:linear-gradient(180deg,#ffd34c,#ff9a1f)}
 #special{color:#0b1121;background:linear-gradient(180deg,#bffbff,#38c8e8);font-weight:1000}
+#guideBtn{position:absolute;top:2.5cqw;right:2.5cqw;z-index:6;width:11cqw;height:11cqw;display:grid;place-items:center;background:linear-gradient(180deg,#2b3d5c,#1a2740);box-shadow:inset 0 .5cqw #ffffff2e,inset 0 -.7cqw #0a0f20,inset 0 0 0 .36cqw #5e748e;clip-path:polygon(1.6cqw 0,calc(100% - 1.6cqw) 0,100% 1.6cqw,100% calc(100% - 1.6cqw),calc(100% - 1.6cqw) 100%,1.6cqw 100%,0 calc(100% - 1.6cqw),0 1.6cqw)}
+#guideBtn svg{width:5.5cqw;height:5.5cqw;fill:#fff3d3}
+#guide{position:absolute;inset:0;z-index:8;background:#090b18c9;display:grid;place-items:center}
+#guide article{width:88%;max-height:92%;overflow:auto;text-align:left;padding:5cqw}
+#guide h2{margin:0 0 3cqw;font-size:8cqw;color:#ffce46;text-shadow:.5cqw .5cqw #0a0f20;letter-spacing:.5cqw}
+#guide h3{margin:4cqw 0 1.5cqw;font-size:4.6cqw;color:#7ee6ff;border-left:1.2cqw solid #ffc02c;padding-left:2cqw}
+#guide p,#guide li{font-size:3.8cqw;line-height:1.65;color:#f6f3e0}
+#guide ul{margin:0;padding-left:5cqw}
+#guide b{color:#ffce46}
 </style>
 <main><canvas id="board" width="360" height="720" aria-label="卡丁车赛道与机械骰仓"></canvas>
 <section id="raceUI" hidden><header><div id="brand"><i></i>直骰车</div><button id="car" hidden aria-label="切换卡丁车"></button><button id="map"></button><div id="lap">圈 <b id="num">1/3</b></div>
@@ -85,6 +94,14 @@ article button{clip-path:polygon(2cqw 0,calc(100% - 2cqw) 0,100% 2cqw,100% calc(
 <div id="combo" hidden></div>
 <div id="tray" role="button" tabindex="0" aria-label="下拉起跑杆，绿区松手"></div><div id="panel"></div>
 <div id="overlay" hidden><article><strong id="headline"></strong><div id="summary"></div><button id="resume">继续比赛</button><button id="restart">重新发车</button><button id="exitRace">返回首页</button></article></div></section>
+<button id="guideBtn" aria-label="暂停与游戏指南"><svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+<div id="guide" hidden><article><h2>游戏指南</h2>
+<h3>起跑</h3><ul><li>下拉起跑杆，第三灯时拉到底</li><li>在<b>绿区松手</b>，完美起步</li></ul>
+<h3>驾驶</h3><ul><li><b>按住</b>屏幕加速</li><li>入弯<b>松开</b>漂移，出弯再踩下</li><li>漂移中先蓄喷，出弯踩油释放</li></ul>
+<h3>三骰判定</h3><ul><li>三骰自动滚动，骰面 <b>65%</b> 进入感应区即计点</li><li>六点：短喷</li><li>亮条未灭时凑成对子：双喷</li><li>双六：增压三秒</li><li>四点以上或对子续连，五连增压八秒</li></ul>
+<h3>全息骰与大招</h3><ul><li>三同开启 <b>4 秒</b>全息骰</li><li>6 点亮 <b>1.05 秒</b>，三个 6 同亮开启 <b>6 秒</b>大招</li><li>累计 <b>6 / 14 / 20</b> 点升级，能量回收时释放专属装备</li></ul>
+<h3>你的车辆</h3><p id="guideKit"></p>
+<button id="guideClose">继续</button></article></div>
 <div id="nav" aria-label="首页"></div><div id="shutter" aria-hidden="true"></div><input type="file" id="importFile" hidden accept=".json,application/json"></main><script>
 // Unit cubes. World Z points up. Rotation matrices are stored as three column vectors.
 const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k],sub=(a,b)=>add(a,mul(b,-1)),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],norm=a=>Math.sqrt(dot(a,a)),unit=a=>mul(a,1/(norm(a)||1)),mix=(a,b,t)=>add(mul(a,1-t),mul(b,t))
@@ -3140,9 +3157,20 @@ function hud(){
  }
  rect(0,470,360,4,black);rect(0,470,round(360*limit(1-(field.gateAt(field.lapOf(h))-h.s)/field.lapLength,0,1)),3,amber)
 }
+function openGuide(){
+ $('guideKit').textContent=kits[kartIndex].name+' · '+kits[kartIndex].part+'，'+kits[kartIndex].trait+'。'
+ $('guide').hidden=false
+}
+function closeGuide(){
+ $('guide').hidden=true
+ if(screenId==='race'&&paused&&!ended){paused=false;prev=null;unlock()}
+}
+$('guideBtn').onclick=()=>{unlock();openGuide()}
+$('guideClose').onclick=closeGuide
 function overlay(){
+ if(!ended){openGuide();return}
  $('overlay').hidden=false
- $('headline').textContent=(testing?'试车 · ':'')+(ended?'第 '+field.rank+' 名':'试车指南')
+ $('headline').textContent=(testing?'试车 · ':'')+'第 '+field.rank+' 名'
  $('summary').textContent=ended?field.track.name+'  ·  '+field.elapsed.toFixed(2)+' 秒\n累计动力 '+engine.state.total+'  ·  对子 '+engine.state.pairs+' 次\n超车 '+passCount+' 次  ·  最高 '+engine.state.best+' 连击':
  '下拉起跑杆，第三灯拉到底，绿区松手。\n发车后按住屏幕加速，入弯松开漂移，出弯再踩。\n三骰自动滚动，骰面有 65% 进入感应区就计点。六点短喷，亮条未灭时凑对双喷，双六增压三秒。漂移中先蓄喷，出弯踩下释放。\n四点以上或对子续连，五连增压八秒。'
  const m=field.hero.mod
@@ -3333,7 +3361,7 @@ function recordRace(){
 }
 function pick(list){return list[floor(Math.random()*list.length)]}
 function enterGrid(){
- screenId='race';nav.hidden=true;$('raceUI').hidden=false
+ screenId='race';nav.hidden=true;$('raceUI').hidden=false;$('guideBtn').hidden=true
  kartIndex=edition%3;grid();if(sound)audio?.resume()
 }
 function quickRace(){
@@ -3368,7 +3396,7 @@ function showPage(id){
   if(gain)gain.gain.value=0;if(windGain)windGain.gain.value=0
   audio?.suspend()
  }
- screenId=id;nav.hidden=false;$('raceUI').hidden=true;nav.setAttribute?.('aria-label',({home:'直骰车首页',garage:'收藏车库',lab:'试车场',detail:'车辆详情',records:'战绩册'})[id])
+ screenId=id;nav.hidden=false;$('raceUI').hidden=true;$('guideBtn').hidden=false;$('guide').hidden=true;nav.setAttribute?.('aria-label',({home:'直骰车首页',garage:'收藏车库',lab:'试车场',detail:'车辆详情',records:'战绩册'})[id])
  scrollY0=id==='garage'?garageY:0;scrollV=velocity=0;gesture=null;buttons=[];uiPrev=null
  showKit=false;form=0;angleShow=2.35
  if(id==='lab'&&course===3&&selected%3!==1)selected=1
