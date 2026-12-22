@@ -1303,15 +1303,15 @@ function lightning(w,t){
  flashClock+=max(0,min(.1,t-flashPrev));flashPrev=t
  if(flashClock>=flashNext){flashStart=flashClock;flashDouble=Math.random()<.3;flashNext=flashClock+8+Math.random()*7}
  const u=flashClock-flashStart
- const pulse=(at,peak)=>{const v=u-at;return v<0?0:peak*(v<.4?v/.4:Math.exp(-(v-.4)*1.5))}
- flashLevel=reduceMotion?0:min(.19,pulse(0,.18)+(flashDouble?pulse(.9,.09):0))
+ const pulse=(at,peak)=>{const v=u-at;return v<0?0:peak*(v<.4?v/.4:Math.exp(-(v-.4)*1.1))}
+ flashLevel=reduceMotion?0:min(.32,pulse(0,.30)+(flashDouble?pulse(.9,.14):0))
  return flashLevel
 }
 function climate(field,batch){
  const w=field.world,t=field.elapsed
  if(w.rule==='夕照')rect(0,0,360,474,'#fc653322')
  const flash=lightning(w,t)
- if(flash>.01)rect(0,0,360,474,'rgba(186,214,255,'+(flash*.45)+')')
+ if(flash>.01)rect(0,0,360,474,'rgba(186,214,255,'+(flash*.55)+')')
  if(w.wet){
   if(!w.night)rect(0,0,360,474,'#37446738')
   if(reduceMotion)return
@@ -1684,7 +1684,7 @@ const coast=(()=>{
   const out=new Uint32Array(src.length)
   for(let i=0;i<src.length;i++){
    const v=src[i],r=v&255,g=(v>>8)&255,b=(v>>16)&255
-   out[i]=(0xff000000|(min(255,72+b*.72)<<16)|(min(255,48+g*.66)<<8)|min(255,38+r*.62))>>>0
+   out[i]=(0xff000000|(min(255,54+b*.60)<<16)|(min(255,34+g*.55)<<8)|min(255,26+r*.52))>>>0
   }
   nightCache.set(src,out);return out
  }
