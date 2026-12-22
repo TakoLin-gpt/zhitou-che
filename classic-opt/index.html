@@ -1495,11 +1495,16 @@ const headlights=(()=>{
  const screen=document.createElement('canvas')
  screen.width=W;screen.height=H
  const q=screen.getContext('2d'),image=q.createImageData(W,H),out=new Uint32Array(image.data.buffer)
- const pack=(r,g,b)=>(255<<24)|(round(b)<<16)|(round(g)<<8)|round(r)
+ const pack=(r,g,b,a=255)=>(a<<24)|(round(b)<<16)|(round(g)<<8)|round(r)
  const ambient=new Uint32Array(512),warm=new Uint32Array(512)
  for(let i=0;i<512;i++){
   const e=i/(i+88),b=e*e
-  ambient[i]=pack(148+112*e,168+92*e,206+50*e)
+  // Night shade as plain source-over alpha, NOT 'multiply': iOS Safari
+  // composites multiply (esp. from a putImageData buffer, wide-gamut canvas)
+  // far darker than desktop Chrome, crushing the road to black on iPhone.
+  // Alpha overlay is identical everywhere: zero-energy road keeps ~62%
+  // brightness under a blue night tint, beams wash the shade away.
+  ambient[i]=pack(16,28,68,round(255*(.38*(1-e)+.03)))
   warm[i]=pack(105*b,96*b,77*b)
  }
  function cast(car,batch,sand,wet){
@@ -1563,7 +1568,7 @@ const headlights=(()=>{
    q.putImageData(image,0,0);g.globalCompositeOperation=mode;g.drawImage(screen,0,0,360,474)
   }
   g.save();g.imageSmoothingEnabled=true
-  paint(ambient,'multiply');paint(warm,'lighter')
+  paint(ambient,'source-over');paint(warm,'lighter')
   g.restore()
   if(wet){
    const base=floor(field.hero.s/2)
@@ -1709,9 +1714,9 @@ const coast=(()=>{
  })
  const vignette=canvas(W,H),dim=vignette.getContext('2d')
  for(let i=0;i<62;i++){
-  dim.fillStyle='rgba(11,13,35,'+(.69-i*.011)+')'
+  dim.fillStyle='rgba(11,13,35,'+(.34-i*.0055)+')'
   dim.fillRect(0,i,W,1)
-  dim.fillStyle='rgba(8,11,30,'+(.81-i*.013)+')'
+  dim.fillStyle='rgba(8,11,30,'+(.40-i*.0065)+')'
   dim.fillRect(0,H-1-i,W,1)
  }
  function arrow(x,y,d){
