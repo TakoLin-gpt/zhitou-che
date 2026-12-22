@@ -3107,7 +3107,7 @@ function grid(){
  field.hero.look=2.28
  nextDemo=plowTest?1.59:2.85;motorGear=1;shiftTime=lastRam=0;primed=false;setKart()
  $('overlay').hidden=true;$('map').innerHTML=label+' <span class="swap"><i></i><i></i></span>'
- $('map').disabled=mode!=='demo';$('restart').hidden=false;$('tray').ariaLabel='向下拉动起跑杆，指针进入绿区松手'
+ $('map').disabled=mode==='lab';$('map').ariaLabel='随机切换地图';$('restart').hidden=false;$('tray').ariaLabel='向下拉动起跑杆，指针进入绿区松手'
 }
 function go(strength=1.63,double=false){
  if(active||ended)return
@@ -3320,7 +3320,15 @@ $('car').onclick=()=>{
  if(active||starter.phase!=='idle'||paused||finger)return
  kartIndex=(kartIndex+1)%kits.length;setKart();unlock();play(254,505,.1,.05)
 }
-$('map').onclick=()=>{if(active||starter.phase!=='idle')return;trackIndex=(trackIndex+1)%4;grid();unlock();play(642,310,.095)}
+$('map').onclick=()=>{
+ if(active||ended||paused||finger||mode==='lab'||starter.phase!=='idle')return
+ // Pre-launch only: one tap jumps to a random other map/weather combo.
+ // grid() rebuilds the scene instantly and re-labels this button; pulling
+ // the start lever (starter spin) disables it again until the next grid.
+ let next=trackIndex
+ while(next===trackIndex)next=Math.floor(Math.random()*maps.length)
+ trackIndex=next;skyChoice='';grid();unlock();play(642,310,.095)
+}
 $('pause').onclick=suspend
 $('resume').onclick=()=>{
  if(ended){if(mode==='solo')return quickRace();trackIndex=(trackIndex+1)%4;grid()}
