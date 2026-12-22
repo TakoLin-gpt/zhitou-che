@@ -1,5 +1,4 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no"><title>直骰车 · V1.0</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="直骰车经典优化版"><meta name="theme-color" content="#090f1b">
-
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:#090f1b;overflow:hidden;display:grid;place-items:center;height:100dvh;color:#fff;font:800 14px system-ui,"PingFang SC",sans-serif}
@@ -1288,15 +1287,15 @@ function lightning(w,t){
  flashClock+=max(0,min(.1,t-flashPrev));flashPrev=t
  if(flashClock>=flashNext){flashStart=flashClock;flashDouble=Math.random()<.3;flashNext=flashClock+12+Math.random()*12}
  const u=flashClock-flashStart
- const pulse=(at,peak)=>{const v=u-at;return v<0?0:peak*(v<.2?v/.2:Math.exp(-(v-.2)*2.1))}
- flashLevel=reduceMotion?0:min(.28,pulse(0,.26)+(flashDouble?pulse(.6,.13):0))
+ const pulse=(at,peak)=>{const v=u-at;return v<0?0:peak*(v<.5?v/.5:Math.exp(-(v-.5)*1.4))}
+ flashLevel=reduceMotion?0:min(.15,pulse(0,.14)+(flashDouble?pulse(.9,.07):0))
  return flashLevel
 }
 function climate(field,batch){
  const w=field.world,t=field.elapsed
  if(w.rule==='夕照')rect(0,0,360,474,'#fc653322')
  const flash=lightning(w,t)
- if(flash>.01)rect(0,0,360,474,'rgba(186,214,255,'+(flash*.5)+')')
+ if(flash>.01)rect(0,0,360,474,'rgba(186,214,255,'+(flash*.45)+')')
  if(w.wet){
   if(!w.night)rect(0,0,360,474,'#37446738')
   if(reduceMotion)return
@@ -1484,7 +1483,7 @@ const headlights=(()=>{
  const ambient=new Uint32Array(512),warm=new Uint32Array(512)
  for(let i=0;i<512;i++){
   const e=i/(i+88),b=e*e
-  ambient[i]=pack(108+162*e,136+130*e,178+76*e)
+  ambient[i]=pack(188+72*e,202+58*e,232+24*e)
   warm[i]=pack(105*b,96*b,77*b)
  }
  function cast(car,batch,sand,wet){
@@ -1840,7 +1839,7 @@ const coast=(()=>{
   for(let {x,y,c,angle} of batch){
    if(y>H+50)continue
    g.save();g.translate(x+c.z*.31,y+c.z*.16);g.rotate(angle)
-   g.globalAlpha=max(.31,1-c.z*.009)*(1-flashLevel*1.5)
+   g.globalAlpha=max(.31,1-c.z*.009)*(1-flashLevel*1.2)
    bevel(-19,-18,45,47,8,'#170f2660')
    bevel(-22,-18,44,44,7,'#140f2190');g.restore()
   }
@@ -1887,7 +1886,7 @@ const coast=(()=>{
     a.moon=canvas(a.surface.width,a.surface.height)
     const q=a.moon.getContext('2d')
     q.drawImage(a.surface,0,0);q.globalCompositeOperation='source-atop'
-    q.fillStyle='#101d4273';q.fillRect(0,0,a.surface.width,a.surface.height)
+    q.fillStyle='#16244a38';q.fillRect(0,0,a.surface.width,a.surface.height)
    }
    g.drawImage(field.world.night?a.moon:a.surface,x-a.origin,y-a.origin)
    if(c.ramGlow>0&&!reduceMotion){
@@ -1913,9 +1912,9 @@ const coast=(()=>{
      q.drawImage(a.surface,0,0);q.globalCompositeOperation='source-atop'
      q.fillStyle='#d6e9ff';q.fillRect(0,0,a.surface.width,a.surface.height)
     }
-    g.globalAlpha=min(.85,flashLevel*2.6)
+    g.globalAlpha=min(.38,flashLevel*2.2)
     g.drawImage(a.flashTint,x-a.origin,y-a.origin-2)
-    g.globalAlpha=min(.6,flashLevel*1.8)
+    g.globalAlpha=min(.35,flashLevel*1.6)
     g.globalCompositeOperation='lighter'
     g.drawImage(a.surface,x-a.origin,y-a.origin)
     g.globalCompositeOperation='source-over';g.globalAlpha=1
