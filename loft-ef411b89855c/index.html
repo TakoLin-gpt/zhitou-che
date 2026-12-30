@@ -423,4 +423,4 @@ btn.onclick=()=>{
    btn.style.display='none';hint.textContent='';
  }
 };
-</script><script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script></body></html>
+</script><script>if("serviceWorker" in navigator){addEventListener("load",async()=>{try{const r=await navigator.serviceWorker.register("sw.js",{updateViaCache:"none"});r.update();let reloaded=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(reloaded||sessionStorage.getItem("sw-reloaded"))return;reloaded=true;sessionStorage.setItem("sw-reloaded","1");location.reload();});}catch(e){}});}</script></body></html>
