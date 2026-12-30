@@ -1,0 +1,149 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no"><link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon.png"><meta name="apple-mobile-web-app-title" content="骰子飞车"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-capable" content="yes"><title>骰子飞车正式版 1.0</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#090f1b;overflow:hidden;display:grid;place-items:center;height:100dvh;color:#fff;font:800 14px system-ui,"PingFang SC",sans-serif}
+main{position:relative;width:min(100vw,50dvh);aspect-ratio:1/2;container-type:inline-size;overflow:hidden;background:#101622;box-shadow:0 0 70px #223145}
+canvas{position:absolute;width:100%;image-rendering:auto;inset:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:active{transform:translateY(.5cqw)}
+[hidden]{display:none!important}
+header{position:absolute;inset:0 0 auto 0;height:14cqw;display:flex;align-items:center;gap:1cqw;background:linear-gradient(#070c1be6,#0d172966,transparent);padding:0 2.5cqw}
+header button,#lap{background:#111928ed;box-shadow:inset 0 0 0 .36cqw #ffffff30,0 .7cqw #090d1c;height:9.5cqw;min-width:10cqw;display:grid;place-items:center;border-radius:1.6cqw;font-size:3.45cqw}
+header button.on{color:#ffcf45;box-shadow:inset 0 0 0 .4cqw #ffb728}
+#map{display:flex;gap:1.7cqw;padding:0 2.7cqw;margin-left:auto}
+#map span{color:#ffcf45}
+#lap{padding:0 2.4cqw;display:flex;gap:1.5cqw}
+#lap b{color:#ffc635;font:italic 900 4.5cqw Arial}
+svg{width:5cqw;height:5cqw;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+#readout{position:absolute;top:114cqw;left:4cqw;right:4cqw;display:flex;justify-content:space-between;align-items:center;pointer-events:none;font:italic 1000 10.5cqw/.92 Arial;text-shadow:.6cqw .7cqw #101329,0 0 2cqw #101329}
+small{font:italic 900 3.1cqw Arial;display:block;color:#ffcd45;letter-spacing:.27cqw}
+#pos{color:#ffce46;text-align:right}
+#pos span{font-size:5.8cqw;color:white}
+#hint{font:900 4.9cqw/1.4 system-ui;text-align:center;color:#fff3d3;letter-spacing:.15cqw}
+#hint small{font:750 3.35cqw system-ui;letter-spacing:0;color:#ffcf59}
+#combo{position:absolute;top:93cqw;left:50%;text-align:center;pointer-events:none;white-space:nowrap;font:italic 950 5cqw Arial;paint-order:stroke;-webkit-text-stroke:1.8cqw #161426;text-shadow:.2cqw 1cqw #221c34}
+#combo strong{font-size:9.7cqw}
+#panel{position:absolute;top:133.1cqw;left:5cqw;right:5cqw;text-align:center;pointer-events:none;color:#fce7b9;font:850 3.7cqw/6.7cqw system-ui;letter-spacing:.17cqw;text-shadow:0 .5cqw #130e1c}
+#tray{position:absolute;inset:130cqw 0 0;cursor:grab}
+#tray.racing{position:fixed;inset:0;cursor:pointer}
+header{z-index:2;pointer-events:none}header button{pointer-events:auto}#map:disabled{pointer-events:none}
+#overlay{z-index:3}
+#tray:active{cursor:grabbing}
+#overlay{position:absolute;inset:0;background:#090b189c;display:grid;place-items:center}
+article{width:82%;text-align:center;background:#151d2e;color:#f6f3e0;padding:5.5cqw;border:.7cqw solid #323d53;border-top:1.2cqw solid #ffc02c;box-shadow:0 1.6cqw 0 #080c18;font-size:4cqw}
+article strong{display:block;font:italic 1000 8cqw system-ui;color:#ffce46;margin-bottom:3cqw}
+#summary{white-space:pre-line;margin:2cqw auto 4cqw;line-height:1.9}
+article button{width:100%;margin-top:2cqw;padding:3cqw;border-radius:1.4cqw;background:#364059;font-size:4.4cqw}
+#resume{color:#171727;background:#ffbf2c;box-shadow:inset 0 .6cqw #ffe998,0 1cqw #a05919}
+#car{position:absolute;top:15cqw;left:2.5cqw;display:flex;min-height:10cqw;gap:1.6cqw;padding:0 2.8cqw;font-size:3.6cqw;background:#10182bec;border-left:1cqw solid var(--paint)}
+#car span{color:#ffca47;font-size:4.6cqw}
+#hint.special{color:#adf6ff}
+#hint.special small{color:#fff1c3}
+#hint.special:not(:empty){font-size:4.4cqw}
+#summary{font-size:3.65cqw;line-height:1.7}
+#nav{position:absolute;inset:0;cursor:pointer;z-index:5}#nav button{opacity:0;position:absolute}#nav button:focus-visible{opacity:1;outline:1cqw solid #fff3b0;background:transparent}
+#special{color:#80f2ff;border:1px solid #7cf3ff}
+#hint{max-width:53cqw}#hint small{font-size:3.05cqw}
+article{max-height:184cqw;overflow:auto;touch-action:pan-y}article *{touch-action:pan-y}
+#summary{font-size:3.48cqw;line-height:1.55}article button{margin-top:1.4cqw;padding:2.4cqw}
+body{height:100vh;height:100dvh;padding-top:env(safe-area-inset-top);align-content:start;background:linear-gradient(#090f1b 0,#090f1b env(safe-area-inset-top),#101622 env(safe-area-inset-top),#0d1420 78%,#090f1b 100%)}
+main{width:100vw}
+/* Industrial roller shutter between screens: slats, side rails, hazard edge.
+   Down 0.21s, swap screens behind it, up 0.21s — under half a second total. */
+#shutter{position:absolute;inset:0;z-index:9;transform:translateY(-103%);pointer-events:none;
+ background:
+  linear-gradient(90deg,#141b2c 0 10px,#3c4a63 10px 13px,transparent 13px calc(100% - 13px),#3c4a63 calc(100% - 13px) calc(100% - 10px),#141b2c calc(100% - 10px)),
+  repeating-linear-gradient(180deg,#39465f 0 3px,#2b364d 3px 24px,#1b2438 24px 29px,#11182a 29px 32px)}
+#shutter::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16px;
+ background:repeating-linear-gradient(45deg,#ffbf2c 0 14px,#171c2c 14px 28px);
+ box-shadow:0 -3px 0 #0c1120,0 6px 14px #0009}
+#shutter.closing{transform:translateY(0);transition:transform .21s cubic-bezier(.55,0,.85,.36);pointer-events:auto}
+#shutter.opening{transform:translateY(-103%);transition:transform .21s cubic-bezier(.16,.84,.3,1);pointer-events:auto}
+
+/* Industrial game UI: cut-corner steel plates, rivets, LED edges. */
+header button,#lap,#car{clip-path:polygon(1.6cqw 0,calc(100% - 1.6cqw) 0,100% 1.6cqw,100% calc(100% - 1.6cqw),calc(100% - 1.6cqw) 100%,1.6cqw 100%,0 calc(100% - 1.6cqw),0 1.6cqw);border-radius:0;background:linear-gradient(180deg,#2b3d5c,#1a2740);box-shadow:inset 0 .5cqw #ffffff2e,inset 0 -.7cqw #0a0f20,inset 0 0 0 .36cqw #5e748e}
+header button:active{transform:translateY(.5cqw);box-shadow:inset 0 .5cqw #0006,inset 0 0 0 .36cqw #ffcb43}
+.swap{display:inline-flex;flex-direction:column;gap:.7cqw;margin-left:.6cqw}
+.swap i{display:block;width:3.4cqw;height:1.5cqw;background:#ffcb43;clip-path:polygon(0 0,62% 0,62% -40%,100% 50%,62% 140%,62% 100%,0 100%)}
+.swap i:last-child{transform:scaleX(-1);background:#7ee6ff}
+#hint{text-shadow:.4cqw .4cqw #101329,-.3cqw 0 #101329,.3cqw 0 #101329,0 -.3cqw #101329}
+#overlay article{clip-path:polygon(3cqw 0,calc(100% - 3cqw) 0,100% 3cqw,100% calc(100% - 3cqw),calc(100% - 3cqw) 100%,3cqw 100%,0 calc(100% - 3cqw),0 3cqw);background:linear-gradient(180deg,#22334f,#141f33);border:0;box-shadow:inset 0 0 0 .5cqw #5e748e,inset 0 1.2cqw #ffc02c,0 1.6cqw 0 #080c18}
+article strong{background:linear-gradient(180deg,#fffbe8,#ff9a1f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(.4cqw .4cqw #0a0f20);transform:skewX(-6deg)}
+article button{clip-path:polygon(2cqw 0,calc(100% - 2cqw) 0,100% 2cqw,100% calc(100% - 2cqw),calc(100% - 2cqw) 100%,2cqw 100%,0 calc(100% - 2cqw),0 2cqw);background:linear-gradient(180deg,#33496e,#22334f);box-shadow:inset 0 .5cqw #ffffff2e,inset 0 -.7cqw #0a0f20,inset 0 0 0 .36cqw #5e748e;font-weight:900;letter-spacing:.4cqw}
+#resume{background:linear-gradient(180deg,#ffd34c,#ff9a1f)}
+#special{color:#0b1121;background:linear-gradient(180deg,#bffbff,#38c8e8);font-weight:1000}
+#sound,#pause{width:10cqw;height:9.5cqw;min-width:10cqw;flex:none;padding:0}
+#guideBtn{position:absolute;top:3.89cqw;left:73.61cqw;z-index:6;width:10cqw;height:9.44cqw;display:grid;place-items:center;background:linear-gradient(180deg,#2b3d5c,#1a2740);box-shadow:inset 0 .5cqw #ffffff2e,inset 0 -.7cqw #0a0f20,inset 0 0 0 .36cqw #5e748e;clip-path:polygon(1.6cqw 0,calc(100% - 1.6cqw) 0,100% 1.6cqw,100% calc(100% - 1.6cqw),calc(100% - 1.6cqw) 100%,1.6cqw 100%,0 calc(100% - 1.6cqw),0 1.6cqw)}
+#guideBtn svg{width:5.5cqw;height:5.5cqw;fill:#fff3d3}
+#guide{position:absolute;inset:0;z-index:8;background:#090b18c9;display:grid;place-items:center}
+#guide article{width:82%;max-height:calc(100% - 8cqw);overflow:hidden;text-align:left;padding:4cqw;display:flex;flex-direction:column;gap:2cqw}
+#guide article>*{flex:none;margin:0}
+#guide h2{font:1000 6.2cqw/1 system-ui,'PingFang SC',sans-serif;font-style:normal;color:#ffce46;text-shadow:.45cqw .45cqw #0a0f20,.9cqw .9cqw #7a3c12;letter-spacing:.5cqw}
+#guide h3{font-size:3.6cqw;line-height:1.2;color:#7ee6ff;border-left:1.2cqw solid #ffc02c;padding-left:2cqw}
+#guide p,#guide li{font-size:3cqw;line-height:1.4;color:#f6f3e0}
+#guide ul{padding-left:4.5cqw;display:flex;flex-direction:column;gap:.6cqw}
+#guide button{padding:2cqw;font-size:3.8cqw;line-height:1.2}
+#guide b{color:#ffce46}
+
+/* The board, overlay and pointer layer occupy exactly the same 1:2 box. */
+body{color-scheme:dark;align-content:center;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+main{width:min(100vw,50vh);width:min(calc(100vw - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)),calc((100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))/2));align-self:center;isolation:isolate}
+canvas{height:100%;image-rendering:auto}
+#tray.racing{position:absolute}
+@media(forced-colors:active){canvas{forced-color-adjust:none}}
+#raceUI.tour #map,#raceUI.tour #lap,#raceUI.tour #readout,#raceUI.tour #combo{display:none}
+#raceUI.tour header{justify-content:flex-end;background:none}
+#raceUI.tour #tray.racing{position:absolute;inset:0}
+#guide h3,#guide li,#guide p{font:800 3.6cqw/1.5 'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif}
+#guide p,#guide li{font-size:3.48cqw}
+article strong{transform:none;font-style:normal}
+#summary{font-size:3.9cqw}
+#checkBack{position:absolute;bottom:1%;right:2%;z-index:25;background:#101829;color:#ffda65;font-size:3.6cqw;padding:2cqw 3cqw;border:1px solid #d9a33a}
+#checkBack:not([hidden]) ~ #raceUI *{pointer-events:none!important}
+button:active{filter:brightness(1.32);transform:translateY(2px)}
+#guide article{overflow-y:auto;touch-action:pan-y}#tips p{font-size:3.9cqw;line-height:1.65;margin:2.6cqw 0}#tips h3{font-size:4.6cqw;margin:3cqw 0}#tips{min-height:52cqw}#guide button{min-height:10cqw}
+/* Fixed, paired touch zones over the pixel buttons drawn on the board. */
+#sound,#pause,#hubSound,#guideBtn{position:absolute;top:1cqw;width:12.2cqw;height:12.2cqw;min-width:0;opacity:0;z-index:6;pointer-events:auto;clip-path:none}
+#hubSound,#guideBtn{top:2.78cqw}
+#sound,#hubSound{left:85cqw}
+#pause,#guideBtn{left:72.22cqw}
+header{padding-right:28.5cqw;gap:1.6cqw;background:linear-gradient(90deg,#0b142780,transparent 72%)}
+#special{min-width:10cqw}
+#map,#lap,#special{border:0;background:#17283f;box-shadow:inset 0 .5cqw #83a4bf,inset 0 -.9cqw #0a101e}
+#special{min-width:14cqw;height:9.8cqw;letter-spacing:.26cqw;color:#fff1b3;font:900 italic 4.6cqw/1 system-ui;background:linear-gradient(163deg,#683422 0%,#ab4820 44%,#64251d 45%,#391522 92%);border:.5cqw solid #ffc773;box-shadow:inset 0 .6cqw #fff4c333,inset 0 -.85cqw #160e20,0 .7cqw #071323;border-radius:1.9cqw;text-shadow:0 .55cqw #5d190c}
+#special:active{transform:translateY(.7cqw);filter:brightness(1.3)}
+#map{color:#fff2c4}
+#speed,#rank{font-variant-numeric:tabular-nums}
+#pos,#readout>div:first-child{padding:1cqw 2cqw;background:#0a1327c9;border-bottom:.65cqw solid #ffbc39;clip-path:polygon(1.6cqw 0,100% 0,100% 100%,0 100%,0 1.6cqw)}
+#pos{border-color:#83ebff}
+#guide,#overlay{background:#040b18cb}
+#guide article,#overlay article{width:88%;background:linear-gradient(150deg,#263952,#101b2e 78%);border:0;box-shadow:inset 0 0 0 .7cqw #6489a9,inset 0 -1.7cqw #0e1828;clip-path:polygon(3cqw 0,calc(100% - 3cqw) 0,100% 3cqw,100% calc(100% - 3cqw),calc(100% - 3cqw) 100%,3cqw 100%,0 calc(100% - 3cqw),0 3cqw)}
+#guide article{max-height:92%;padding:4cqw;gap:2.4cqw;overflow:auto}
+#guide h2,#headline{background:linear-gradient(100deg,#ffce58,#f9962c);color:#121b2e;font-size:6cqw;padding:3.2cqw;text-shadow:none;filter:none;letter-spacing:.4cqw;text-align:center;box-shadow:inset 0 .7cqw #fff1a9,inset 0 -.9cqw #bb5427}
+#guide h2:before,#headline:before{content:"";float:left;width:8cqw;height:4cqw;margin-top:1cqw;background:repeating-conic-gradient(#172334 0 25%,transparent 0 50%) 0 0/4cqw 4cqw}
+#guide h2:after,#headline:after{content:"";float:right;width:8cqw;height:4cqw;margin-top:1cqw;background:repeating-conic-gradient(#172334 0 25%,transparent 0 50%) 0 0/4cqw 4cqw}
+#tips,#summary{padding:1.6cqw 3cqw;background:#0d182a;border:.45cqw solid #425879;border-bottom-color:#6384a4}
+#tips{min-height:45cqw}
+#tips p{color:#fff4da;font-size:4cqw;line-height:1.58}
+#guideClose,#resume{color:#131e30;background:linear-gradient(#ffe88a 0 10%,#ffcb42 10% 85%,#ea9224 85%);border-radius:0;font-weight:950;font-size:4.8cqw}
+#guide button,#overlay button{min-height:11.5cqw;border-radius:0}
+#summary{line-height:2;white-space:pre-line}
+#overlay article:has(#podium:not([hidden])){width:95%;padding:3cqw;background:#101c30}
+#podium{position:static;inset:auto;display:block;width:100%;height:auto;aspect-ratio:320/330;margin:2cqw 0}
+#podium[hidden],#summary:empty{display:none!important}
+#duoToggle{position:absolute;top:29%;right:3%;padding:2cqw 3cqw;background:#192e45;color:#ffdf91;border:.6cqw solid #cfaa6d;border-radius:1cqw;font-size:3.8cqw;z-index:2;pointer-events:auto}
+.splitActions{display:flex;flex-wrap:wrap;gap:0 3%}article .splitActions>button{flex:1 1 48%;min-width:0;width:auto}article .splitActions>#guideRestart,.splitActions>#resume:not([hidden])+#restart{flex-basis:100%}
+</style>
+<main><canvas id="board" width="360" height="720" aria-label="卡丁车赛道与机械骰仓"></canvas>
+<button id="checkBack" hidden></button><section id="raceUI" hidden><header><button id="car" hidden aria-label="切换卡丁车"></button><button id="map"></button><div id="lap"><span id="unit">圈</span> <b id="num">1/3</b></div>
+<button id="sound" aria-label="声音"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3Z"/><path id="waves" d="M17 8q4 4 0 8m3-11q6 7 0 14"/></svg></button>
+<button hidden id="special" aria-label="开启大招">666</button><button id="pause" aria-label="暂停与玩法"><svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></svg></button></header>
+<div id="readout"><div><span id="speed">0</span><small>KM/H</small></div><div id="hint"></div><div id="pos"><b id="rank">4</b><span id="gridSize"> / 7</span><small>POS</small></div></div>
+<div id="combo" hidden></div>
+<div id="tray" role="button" tabindex="0" aria-label="下拉起跑杆，三灯变绿松手"></div><div id="panel"></div>
+<div id="overlay" hidden><article><strong id="headline"></strong><canvas id="podium" hidden width="640" height="660"></canvas><div id="summary"></div><div class="splitActions"><button id="exitRace">返回首页</button><button id="resume">继续比赛</button><button id="restart">重新发车</button></div></article></div></section>
+<button id="hubSound" aria-label="声音开关"></button><button id="guideBtn" aria-label="暂停与游戏指南"><svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></button>
+<div id="guide" hidden><article><h2 id="guideHeading">游戏暂停</h2>
+<div id="basics" hidden><span id="guideKit"></span></div><div id="tips"></div><div style="display:flex;gap:3%;"><button id="guidePrev" style="width:48%">上一页</button><button id="guideNext" style="width:48%">下一页</button></div><div class="splitActions"><button id="guideExit" hidden>返回首页</button><button id="guideClose">继续</button><button id="guideRestart" hidden>重新发车</button></div></article></div>
+<div id="nav" aria-label="首页"></div><div id="shutter" aria-hidden="true"></div></main><noscript style="position:fixed;inset:26% 5% auto;background:#172a40;color:white;padding:20px;line-height:1.7;z-index:80">当前预览无法运行游戏。请在支持 JavaScript 的浏览器中打开。手机可使用已部署的主屏幕版。</noscript><div id="boot" style="position:fixed;top:34%;left:6%;width:88%;z-index:30;text-align:center;color:#ffce52;line-height:2;font-size:18px">骰子飞车<br>正在装载赛道…</div>
+<script>window.addEventListener('error',function(e){let b=document.getElementById('boot');if(b&&!b.hidden)b.textContent='游戏启动失败 · '+(e.message||'资源未载入')+' '+(e.lineno||'')})</script><script src="game.js"></script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{})</script></html>
