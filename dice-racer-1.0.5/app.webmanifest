@@ -1,0 +1,1 @@
+{"name": "骰子飞车", "short_name": "骰子飞车", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "portrait", "background_color": "#101b30", "theme_color": "#101b30", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}, {"src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png"}]}
